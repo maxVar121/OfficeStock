@@ -1,0 +1,17 @@
+digraph RequestFlow {
+  graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.27, ranksep=0.37];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=13, margin="0.16,0.09"];
+  edge [color="#526171", fontname="Arial", fontsize=10, arrowsize=0.65];
+  act [label="1. Пользователь выполняет действие в React"];
+  req [label="2. API-клиент отправляет HTTP-запрос\nчерез прокси Vite по /api"];
+  auth [label="3. FastAPI проверяет токен, сессию,\nправа доступа и входные данные"];
+  srv [label="4. Маршрут вызывает сервис\nс SQLAlchemy-сессией"];
+  sql [label="5. PostgreSQL выполняет запросы\nи возвращает результат"];
+  res [label="6. FastAPI передаёт ответ и HTTP-статус\nклиенту через Vite"];
+  screen [label="7. React показывает результат\nили сообщение об ошибке", fillcolor="#e7edf3"];
+  error [label="При отказе API возвращает\nкод и сообщение"];
+  act -> req -> auth -> srv -> sql -> res -> screen;
+  auth -> error [label="  отказ"];
+  srv -> error [label="  ошибка"];
+  error -> res;
+}

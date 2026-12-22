@@ -1,0 +1,18 @@
+digraph ReceiptPosting {
+  graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.30, ranksep=0.38, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=13, margin="0.16,0.09"];
+  edge [color="#526171", fontname="Arial", fontsize=10, arrowsize=0.65];
+  start [label="Запрос на проведение\nпоступления"];
+  lock [label="Заблокировать документ"];
+  check [label="Черновик и\nданные корректны?", shape=diamond];
+  cycle [label="Для каждой позиции по возрастанию ID товара\nзаблокировать остаток, увеличить факт\nи записать движение"];
+  done [label="Записать статус «Проведено»,\nдату и автора"];
+  commit [label="Зафиксировать транзакцию", fillcolor="#e7edf3"];
+  rollback [label="Вернуть ошибку\nи откатить все изменения"];
+  start -> lock -> check;
+  check -> cycle [label=" да"];
+  check -> rollback [label=" нет"];
+  cycle -> rollback [label=" ошибка позиции"];
+  cycle -> done [label=" все позиции обработаны"];
+  done -> commit;
+}

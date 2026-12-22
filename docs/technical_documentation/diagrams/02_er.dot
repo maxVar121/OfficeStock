@@ -1,0 +1,47 @@
+digraph OfficeStockER {
+  graph [rankdir=TB, bgcolor="white", pad=0.12, nodesep=0.19, ranksep=0.60, splines=polyline, outputorder=edgesfirst];
+  node [shape=record, style=filled, fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=11, margin="0.09,0.06"];
+  edge [color="#526171", arrowsize=0.55, arrowhead=vee];
+  users [label="{users|id PK\lusername\lrole\l}"];
+  sessions [label="{auth_sessions|id UUID PK\l|<user> user_id FK\l|expires_at\l}"];
+  categories [label="{categories|id PK\lname\l}"];
+  products [label="{products|id PK\l|<cat> category_id FK\l|sku\lwholesale_price\l}"];
+  warehouses [label="{warehouses|id PK\lcode\l}"];
+  stocks [label="{stocks|id PK\l|<wh> warehouse_id FK\l|<product> product_id FK\l|quantity_on_hand\lquantity_reserved\l}"];
+  customers [label="{customers|id PK\lcompany_name\l}"];
+  suppliers [label="{suppliers|id PK\lname\l}"];
+  orders [label="{sales_orders|id PK\l|<customer> customer_id FK\l|<warehouse> warehouse_id FK\l|<author> created_by FK\l|status\ltotal_amount\l}"];
+  order_items [label="{sales_order_items|id PK\l|<order> order_id FK\l|<product> product_id FK\l|quantity\lunit_price\l}"];
+  order_history [label="{order_status_history|id PK\l|<order> order_id FK\l|<author> changed_by FK\l|new_status\l}"];
+  receipts [label="{goods_receipts|id PK\l|<supplier> supplier_id FK\l|<warehouse> warehouse_id FK\l|<author> created_by FK\l|<poster> posted_by FK*\l|status\l}"];
+  receipt_items [label="{goods_receipt_items|id PK\l|<receipt> receipt_id FK\l|<product> product_id FK\l|quantity\lpurchase_price\l}"];
+  movements [label="{stock_movements|id PK\l|<wh> warehouse_id FK\l|<product> product_id FK\l|<order> sales_order_id FK*\l|<receipt> goods_receipt_id FK*\l|<actor> performed_by FK*\l|quantity_delta\lreserved_delta\l}"];
+  legend [label="Стрелка направлена от внешнего ключа к целевой таблице.\lPK — первичный ключ. FK — внешний ключ. FK* — допускается NULL.\lУ одной целевой строки может быть несколько ссылающихся строк.\l", shape=plaintext, fillcolor="white", fontsize=11];
+  {rank=same; categories; users; warehouses; customers; suppliers;}
+  {rank=same; products; sessions; orders; receipts;}
+  {rank=same; stocks; order_items; order_history; movements; receipt_items;}
+  edge [dir=back, arrowtail=vee];
+  users -> sessions:user;
+  categories -> products:cat;
+  products -> stocks:product;
+  warehouses -> stocks:wh;
+  customers -> orders:customer;
+  users -> orders:author;
+  warehouses -> orders:warehouse;
+  orders -> order_items:order;
+  products -> order_items:product;
+  orders -> order_history:order;
+  users -> order_history:author;
+  suppliers -> receipts:supplier;
+  warehouses -> receipts:warehouse;
+  users -> receipts:author;
+  users -> receipts:poster [style=dashed];
+  receipts -> receipt_items:receipt;
+  products -> receipt_items:product;
+  products -> movements:product;
+  warehouses -> movements:wh;
+  orders -> movements:order [style=dashed];
+  receipts -> movements:receipt [style=dashed];
+  users -> movements:actor [style=dashed];
+  movements -> legend [style=invis];
+}

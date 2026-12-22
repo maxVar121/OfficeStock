@@ -1,0 +1,20 @@
+digraph OrderLifecycle {
+  graph [rankdir=TB, bgcolor="white", pad=0.16, nodesep=0.42, ranksep=0.46, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=13, margin="0.16,0.09"];
+  edge [color="#526171", fontname="Arial", fontsize=10, arrowsize=0.65];
+  draft [label="Черновик"];
+  confirmed [label="Подтверждён"];
+  picking [label="Комплектуется"];
+  ready [label="Готов к отгрузке"];
+  shipped [label="Отгружен", peripheries=2, fillcolor="#e7edf3"];
+  cancelled [label="Отменён", peripheries=2, fillcolor="#e7edf3"];
+  {rank=same; picking; cancelled;}
+  draft -> confirmed [label="  подтвердить и создать резерв"];
+  confirmed -> picking [label="  начать комплектование"];
+  picking -> ready [label="  завершить комплектование"];
+  ready -> shipped [label="  отгрузить и списать факт и резерв"];
+  draft -> cancelled [label=" отменить", constraint=false];
+  confirmed -> cancelled [label=" снять резерв и отменить", constraint=false];
+  picking -> cancelled [label=" снять резерв и отменить", constraint=false];
+  ready -> cancelled [label=" снять резерв и отменить", constraint=false];
+}

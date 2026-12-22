@@ -1,0 +1,20 @@
+digraph OrderReservation {
+  graph [rankdir=TB, bgcolor="white", pad=0.15, nodesep=0.30, ranksep=0.38, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=13, margin="0.16,0.09"];
+  edge [color="#526171", fontname="Arial", fontsize=10, arrowsize=0.65];
+  start [label="Подтвердить заказ"];
+  lock [label="Заблокировать заказ. Проверить черновик,\nсклад, клиента и товарные позиции"];
+  cycle [label="Для каждой позиции по возрастанию ID товара\nзаблокировать строку остатка и сверить\nдоступное количество"];
+  reserve [label="Увеличить резерв и записать\nдвижение, связанное с заказом"];
+  confirm [label="Записать подтверждение\nи историю статуса"];
+  commit [label="Зафиксировать транзакцию", fillcolor="#e7edf3"];
+  rollback [label="Вернуть ошибку\nи откатить весь резерв"];
+  start -> lock;
+  lock -> cycle [label=" проверка пройдена"];
+  lock -> rollback [label=" ошибка данных"];
+  cycle -> reserve [label=" запаса достаточно"];
+  cycle -> rollback [label=" недостаток запаса"];
+  reserve -> cycle [label=" есть следующая позиция"];
+  reserve -> confirm [label=" обработана последняя позиция"];
+  confirm -> commit;
+}

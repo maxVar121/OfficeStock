@@ -1,0 +1,23 @@
+digraph OfficeStock {
+  graph [rankdir=TB, bgcolor="white", pad=0.16, nodesep=0.34, ranksep=0.43, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#647080", fontname="Arial", fontsize=13, margin="0.16,0.10"];
+  edge [color="#526171", fontname="Arial", fontsize=10, arrowsize=0.65];
+  browser [label="Браузер\nReact и TypeScript"];
+  proxy [label="Vite\nРаздача интерфейса и прокси"];
+  routes [label="FastAPI\nМаршруты REST API"];
+  access [label="Зависимости FastAPI\nJWT, сессия и права"];
+  schemas [label="Pydantic\nСхемы данных"];
+  services [label="Сервисы\nБизнес-операции и отчётность"];
+  orm [label="SQLAlchemy и Psycopg\nЗапросы и сессии"];
+  migration [label="Alembic\nМиграции схемы"];
+  postgres [shape=cylinder, style=filled, fillcolor="#e7edf3", label="PostgreSQL\nХранение данных"];
+  browser -> proxy [dir=both, label="  HTTP"];
+  proxy -> routes [dir=both, label="  /api"];
+  {rank=same; access; routes; schemas;}
+  {rank=same; orm; migration;}
+  access -> routes [dir=back];
+  routes -> schemas;
+  routes -> services -> orm -> postgres;
+  access -> orm [style=dashed];
+  migration -> postgres;
+}
